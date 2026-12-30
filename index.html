@@ -10,23 +10,32 @@
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#212d3b;color:#fff;font-family:sans-serif;text-align:center}
 button{width:85%;padding:18px;margin:10px;border:0;border-radius:14px;font-size:18px;font-weight:bold;color:#fff}
 #watch{background:#2e7d32}
+#watch:disabled{opacity:.6}
 #exit{background:#c62828}
 </style>
 </head>
 <body>
 <h1>PEPE Task Hub</h1>
 <p id="status">Tap to watch an ad.</p>
-<button id="watch">Watch ad</button>
+<button id="watch">Watch ad (+100)</button>
 <button id="exit">Exit</button>
 <script>
 Telegram.WebApp.ready();
 const ad = window.Adsgram.init({ blockId: "68358" });
 const status = document.getElementById("status");
-document.getElementById("watch").onclick = () => {
+const watch = document.getElementById("watch");
+let count = 0;
+watch.onclick = () => {
+  watch.disabled = true;
   status.textContent = "Loading...";
   ad.show()
-    .then(() => status.textContent = "Ad finished.")
-    .catch(() => status.textContent = "Ad not completed. Try again.");
+    .then(() => {
+      count++;
+      status.textContent = "Ads finished now: " + count;
+      watch.textContent = "Watch next ad (+100)";
+    })
+    .catch(() => status.textContent = "Ad not completed. Try again.")
+    .finally(() => watch.disabled = false);
 };
 document.getElementById("exit").onclick = () => Telegram.WebApp.close();
 </script>
