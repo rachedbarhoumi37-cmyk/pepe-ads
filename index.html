@@ -1,5 +1,5 @@
-<!doctype html>
-<html lang="en" dir="ltr">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,36 +7,28 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
-  body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;font-family:system-ui,sans-serif;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#14231a)}
-  h1{margin:0;font-size:1.6rem}
-  button{font:600 1.1rem system-ui,sans-serif;padding:16px;border:0;border-radius:12px;background:#2f7d32;color:#fff}
-  button:disabled{opacity:.6}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#212d3b;color:#fff;font-family:sans-serif;text-align:center}
+button{width:85%;padding:18px;margin:10px;border:0;border-radius:14px;font-size:18px;font-weight:bold;color:#fff}
+#watch{background:#2e7d32}
+#exit{background:#c62828}
 </style>
 </head>
 <body>
 <h1>PEPE Task Hub</h1>
-<p id="msg" role="status">Watch the full ad to the end.</p>
+<p id="status">Tap to watch an ad.</p>
 <button id="watch">Watch ad</button>
+<button id="exit">✖️ Exit</button>
 <script>
-  // Put your AdsGram Reward block ID between the quotes
-  const BLOCK_ID = "68358";
-
-  const msg = document.getElementById("msg");
-  const btn = document.getElementById("watch");
-  window.Telegram?.WebApp?.ready();
-
-  btn.onclick = async () => {
-    if (!BLOCK_ID) { msg.textContent = "Add your AdsGram block ID first."; return; }
-    btn.disabled = true;
-    try {
-      await window.Adsgram.init({ blockId: BLOCK_ID }).show();
-      // Test only: no balance is added here
-      msg.textContent = "Ad finished.";
-    } catch (e) {
-      msg.textContent = "The ad did not finish. Try again later.";
-    }
-    btn.disabled = false;
-  };
+Telegram.WebApp.ready();
+const ad = window.Adsgram.init({ blockId: "68358" });
+const status = document.getElementById("status");
+document.getElementById("watch").onclick = () => {
+  status.textContent = "Loading...";
+  ad.show()
+    .then(() => status.textContent = "Ad finished.")
+    .catch(() => status.textContent = "Ad not completed. Try again.");
+};
+document.getElementById("exit").onclick = () => Telegram.WebApp.close();
 </script>
 </body>
 </html>
